@@ -1,0 +1,3 @@
+- Rättade statusuppdateringen för skickade SIP-meddelanden
+- Lade till skyddsåtgärder i nätverksrelaterade API-funktioner
+- Nya översättningar (svenska)

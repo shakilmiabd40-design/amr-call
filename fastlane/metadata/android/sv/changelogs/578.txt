@@ -1,0 +1,1 @@
+- Rättade visningen av utgående samtal när kontaktens samtalsåtgärd är ”Visa”
