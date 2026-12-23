@@ -1,5 +1,8 @@
 package com.tutpro.baresip
 
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.Column
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -224,65 +227,61 @@ fun NewAccount(navController: NavController) {
         return acc
     } // createNew
 
-    var newAor by remember { mutableStateOf("") }
-    val focusManager = LocalFocusManager.current
+    var server by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    val ctx = LocalContext.current
 
-    Row(
+    fun addAccount() {
+        val address = server.trim().removePrefix("sip:")
+        val user = username.trim()
+        if (address == "" || user == "" || password == "" ||
+                !Account.checkAuthUser(user) || !Account.checkAuthPass(password)) {
+            alertTitle.value = ctx.getString(R.string.notice)
+            alertMessage.value = "Check server, username and password"
+            showAlert.value = true
+            return
+        }
+        val host = address.substringBefore(":")
+        val acc = createNew(ctx, "$user@$host") ?: return
+        val ua = BaresipService.uas.value.find { it.account.aor == acc.aor } ?: return
+        if (Api.account_set_auth_user(acc.accp, user) == 0)
+            acc.authUser = Api.account_auth_user(acc.accp)
+        if (Api.account_set_auth_pass(acc.accp, password) == 0)
+            acc.authPass = Api.account_auth_pass(acc.accp)
+        if (address != host) {
+            val proxy = "sip:$address;transport=udp"
+            if (Api.account_set_outbound(acc.accp, proxy, 0) == 0) {
+                acc.outbound = arrayListOf(proxy)
+                Api.account_set_sipnat(acc.accp, "outbound")
+            }
+        }
+        if (Api.account_set_regint(acc.accp, REGISTRATION_INTERVAL) == 0)
+            acc.regint = Api.account_regint(acc.accp)
+        Account.saveAccounts()
+        Api.ua_register(ua.uap)
+        password = ""
+        navController.navigateUp()
+    }
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .imePadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        val ctx = LocalContext.current
-        val newAccountTitle = stringResource(R.string.new_account)
-        val accountsHelp = stringResource(R.string.accounts_help)
-        OutlinedTextField(
-            value = newAor,
-            placeholder = { Text(text = stringResource(R.string.new_account)) },
-            onValueChange = { newAor = it },
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 8.dp)
-                .verticalScroll(rememberScrollState())
-                .clickable {
-                    alertTitle.value = newAccountTitle
-                    alertMessage.value = accountsHelp
-                    showAlert.value = true
-                },
-            singleLine = false,
-            trailingIcon = {
-                if (newAor.isNotEmpty())
-                    Icon(
-                        Icons.Outlined.Clear,
-                        contentDescription = "Clear",
-                        modifier = Modifier.clickable { newAor = "" },
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-            },
-            label = { Text(stringResource(R.string.new_account)) },
-            textStyle = TextStyle(fontSize = 18.sp),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
-        )
-        SmallFloatingActionButton(
-            modifier = Modifier.offset(y = 2.dp),
-            onClick = {
-                val account = createNew(ctx, newAor.trim())
-                if (account != null) {
-                    navController.navigate("account/${account.aor}/new")
-                    newAor = ""
-                    focusManager.clearFocus()
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = MaterialTheme.colorScheme.onSecondary
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Add,
-                modifier = Modifier.size(36.dp),
-                contentDescription = stringResource(R.string.add)
-            )
-        }
+        OutlinedTextField(value = server, onValueChange = { server = it }, singleLine = true,
+            label = { Text("Domain / Server (port optional)") },
+            modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = username, onValueChange = { username = it }, singleLine = true,
+            label = { Text("Username") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = password, onValueChange = { password = it }, singleLine = true,
+            label = { Text("Password") },
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            modifier = Modifier.fillMaxWidth())
+        Button(onClick = { addAccount() }, modifier = Modifier.fillMaxWidth()) { Text("Login") }
     }
 }
-
