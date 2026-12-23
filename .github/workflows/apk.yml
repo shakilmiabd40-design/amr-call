@@ -1,3 +1,7 @@
+ env:
+          CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+        run: |
+          git clone --depth 1 https://github.com/juha-h/libbaresip-android ../lib
 name: Build APK
 on: [push, workflow_dispatch]
 jobs:
@@ -30,7 +34,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: AmrCall-apk, path: app/build/outputs/apk/**/*.apk}
               - name: Native libraries
-        env:
-          CMAKE_POLICY_VERSION_MINIMUM: '3.5'
-        run: |
-          git clone --depth 1 https://github.com/juha-h/libbaresip-android ../lib
+       
