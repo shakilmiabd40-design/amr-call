@@ -19,8 +19,14 @@ jobs:
           NDK=$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/build.gradle.kts)
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;$NDK" >/dev/null
           echo "NDK_DIR=$ANDROID_HOME/ndk/$NDK" >> $GITHUB_ENV
+      - uses: actions/cache@v4
+        id: libs
+        with:
+          path: distribution
+          key: libs-arm64-v1-${{ hashFiles('app/build.gradle.kts') }}
 
       - name: Native libraries
+        if: steps.libs.outputs.cache-hit != 'true'
         env:
           CMAKE_POLICY_VERSION_MINIMUM: '3.5'
         run: |

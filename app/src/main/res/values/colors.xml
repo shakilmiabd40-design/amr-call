@@ -4,8 +4,8 @@
     <color name="colorSecondary">#00B9A1</color>
     <color name="colorError">#BA1A1A</color>
     <color name="colorWhite">#ffffff</color>
-    <color name="colorTrafficGreen">#4CAF50</color>
+    <color name="colorTrafficGreen">#00C48C</color>
     <color name="colorTrafficYellow">#FFEB3B</color>
-    <color name="colorTrafficRed">#d83025</color>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="colorTrafficRed">#FF5A6E</color>
+    <color name="ic_launcher_background">#6C5CE7</color>
 </resources>

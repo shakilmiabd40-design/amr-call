@@ -30,7 +30,7 @@ fun AppTheme(
     val useDynamicColors by remember { BaresipService.dynamicColors }
 
     val useActualDynamicColors = false
-    val isDark = true
+    val isDark = useDarkTheme || isSystemInDarkTheme()
 
     val colorScheme = when {
         useActualDynamicColors ->

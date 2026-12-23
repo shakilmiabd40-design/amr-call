@@ -1106,8 +1106,23 @@ private fun CallCard(
             return
         }
     }
-    Column {
+    Column(modifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = 6.dp)
+        .background(
+            if (call != null) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
+            RoundedCornerShape(24.dp))
+        .padding(8.dp)
+    ) {
             CallUriRow(ctx, viewModel, call, dialerState)
+            if (dialerState != null && dialerState.callUriEnabled.value) {
+                Keypad { key ->
+                    dialerState.showSuggestions.value = false
+                    dialerState.redialUri = ""
+                    dialerState.callUri.value += key
+                    Account.ofAor(viewModel.selectedAor.value)?.resumeUri = dialerState.callUri.value
+                }
+            }
             CallRow(ctx, viewModel, call, dialerState)
             if (call != null && call.showHangupButton.value && !call.conferenceCall) {
                 Row(
@@ -1258,6 +1273,7 @@ private fun MainContent(navController: NavController, viewModel: ViewModel, cont
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AccountSpinner(ctx, viewModel, navController)
+        BalanceCard()
 
         aorCalls.forEach { call ->
             key(call.callp) {
